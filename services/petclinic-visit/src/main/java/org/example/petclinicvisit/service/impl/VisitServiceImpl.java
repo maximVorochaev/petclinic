@@ -1,6 +1,5 @@
 package org.example.petclinicvisit.service.impl;
 
-import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.example.petclinicvisit.dto.request.VisitRequestDto;
 import org.example.petclinicvisit.dto.response.VisitResponseDto;

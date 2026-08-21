@@ -1,4 +1,4 @@
-package org.example.petclinicvet.dto.response;
+package org.example.core.dto.response;
 
 import java.time.Instant;
 

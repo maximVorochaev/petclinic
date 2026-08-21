@@ -3,7 +3,7 @@ package org.example.petclinicvet.exception;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import java.util.stream.Collectors;
-import org.example.petclinicvet.dto.response.ErrorResponse;
+import org.example.core.dto.response.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;

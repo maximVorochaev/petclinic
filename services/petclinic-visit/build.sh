@@ -1,0 +1,1 @@
+mvn -pl services/petclinic-visit -am clean package -DskipTests
