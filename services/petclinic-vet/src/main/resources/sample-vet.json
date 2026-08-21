@@ -1,0 +1,12 @@
+[
+  { "firstName": "James",    "lastName": "Carter",    "specialty": "Surgery",        "email": "james.carter@petclinic.com",    "phoneNumber": "+1-202-555-0143" },
+  { "firstName": "Helen",    "lastName": "Leary",     "specialty": "Radiology",      "email": "helen.leary@petclinic.com",     "phoneNumber": "+1-202-555-0178" },
+  { "firstName": "Linda",    "lastName": "Douglas",   "specialty": "Dentistry",      "email": "linda.douglas@petclinic.com",   "phoneNumber": "+1-202-555-0110" },
+  { "firstName": "Rafael",   "lastName": "Ortega",    "specialty": "Surgery",        "email": "rafael.ortega@petclinic.com",   "phoneNumber": "+1-202-555-0192" },
+  { "firstName": "Henry",    "lastName": "Stevens",   "specialty": "Cardiology",     "email": "henry.stevens@petclinic.com",   "phoneNumber": "+1-202-555-0165" },
+  { "firstName": "Sharon",   "lastName": "Jenkins",   "specialty": "Dermatology",    "email": "sharon.jenkins@petclinic.com",  "phoneNumber": "+1-202-555-0124" },
+  { "firstName": "Maria",    "lastName": "Fernandez", "specialty": "Oncology",       "email": "maria.fernandez@petclinic.com", "phoneNumber": "+1-202-555-0137" },
+  { "firstName": "David",    "lastName": "Kim",       "specialty": "Ophthalmology",  "email": "david.kim@petclinic.com",       "phoneNumber": "+1-202-555-0159" },
+  { "firstName": "Olivia",   "lastName": "Brennan",   "specialty": "Neurology",      "email": "olivia.brennan@petclinic.com",  "phoneNumber": "+1-202-555-0181" },
+  { "firstName": "Thomas",   "lastName": "Nguyen",    "specialty": "Anesthesiology", "email": "thomas.nguyen@petclinic.com",   "phoneNumber": "+1-202-555-0106" }
+]

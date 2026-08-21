@@ -1,0 +1,1 @@
+mvn -pl services/petclinic-vet -am clean package -DskipTests

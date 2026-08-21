@@ -1,0 +1,9 @@
+#probably add multystage to build the jar file in the container,
+#but for now we will build it locally and just copy the jar file to the container
+FROM eclipse-temurin:17-jre-alpine
+
+ARG JAR_FILE=target/\*.jar
+COPY ${JAR_FILE} app.jar
+
+EXPOSE 8080
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]

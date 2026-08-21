@@ -1,0 +1,6 @@
+include:
+  - ../kafka/docker-compose.yml
+  - ../redis/docker-compose.yml
+  - ../keycloak/docker-compose.yml
+  - docker-compose-app.yml
+  - docker-compose-monitoring.yml
