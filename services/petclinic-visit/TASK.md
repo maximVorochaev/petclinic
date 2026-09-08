@@ -16,8 +16,8 @@ and entity-managed audit timestamps.
 | Field | Type | Notes |
 |---|---|---|
 | `id` | `Long` | identity PK |
-| `petId` | `Long` | not null |
-| `vetId` | `Long` | not null |
+| `petId` | `Long` | not null; scalar `BIGINT` — **not** a `@ManyToOne` (pets live in another service/DB). Use wrapper `Long`, not primitive `int`/`long`. |
+| `vetId` | `Long` | not null; scalar `BIGINT` — **not** a `@ManyToOne` (vets live in another service/DB). Use wrapper `Long`, not primitive `int`/`long`. |
 | `scheduledAt` | `LocalDateTime` | not null |
 | `reason` | `String` | not null, <= 255 |
 | `status` | `VisitStatus` enum | `SCHEDULED` / `COMPLETED` / `CANCELLED`; `@Enumerated(EnumType.STRING)` |
@@ -28,11 +28,17 @@ and entity-managed audit timestamps.
 - **R1 — no past scheduling.** `scheduledAt` must be in the future.
   Violation → `PastVisitDateException` → **400**.
 - **R2 — no vet double-booking.** A vet cannot have two `SCHEDULED` visits at the
-  same `scheduledAt`. Enforced with a repository existence query.
+  same `scheduledAt`. **Purely local** — answered from this service's own `visits`
+  table via a repository existence query; **no call to another service**.
   Violation → `VisitSlotTakenException` → **409**.
 - **R3 — status state machine.** Only a `SCHEDULED` visit can be cancelled or
   completed. Any other transition → `InvalidVisitStatusException` → **409**.
   New visits always start `SCHEDULED` (the client never sends status).
+
+> **Note — R2 vs. R0.** R2 only checks the *time slot* and assumes the vet is real;
+> it never leaves this service. Verifying that `vetId`/`petId` actually *refer to an
+> existing* vet/pet is a **separate, optional** rule (R0) that requires another
+> service — see Stretch goals. The core task (R1–R3) needs zero remote calls.
 
 ## Endpoints — `/api/v1/visits`
 
@@ -89,7 +95,16 @@ and entity-managed audit timestamps.
 ## Stretch goals (optional)
 
 - **Reschedule** endpoint (`PUT /{id}`) that re-checks R1 + R2.
-- **Cross-service check:** verify `vetId` exists by calling `petclinic-vet`
-  (WebClient — the webflux starter is already present), or consume a
-  `vet-created` / `vet-deleted` Kafka topic. Introduces the HTTP/eventing
-  integration the project is already wired for.
+- **R0 — referential existence (cross-service).** Verify `vetId` (and/or `petId`)
+  actually refers to an existing vet/pet. This is the *only* rule that needs another
+  service; distinct from R2. Violation → e.g. `VetNotFoundException` → **404**/**422**.
+  Two ways to implement:
+  - **Synchronous:** call `petclinic-vet` via `VetClient` (WebClient — the webflux
+    starter is already present). Deserialize the response into a **local** client
+    DTO you own, e.g. `client/dto/VetResponseDto.java` — do **not** import the vet
+    service's `VetResponse` class (keeps the services decoupled; acts as an
+    anti-corruption layer). Use it transiently to check existence; persist only
+    `vetId`.
+  - **Event-driven:** consume `vet-created` / `vet-deleted` Kafka topics into a
+    local read-model (`entity/VetView`) and validate against that — no runtime
+    dependency, eventually consistent.
