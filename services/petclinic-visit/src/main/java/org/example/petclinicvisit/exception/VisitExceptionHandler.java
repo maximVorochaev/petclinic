@@ -36,4 +36,12 @@ public class VisitExceptionHandler {
         new ErrorResponse(Instant.now(), HttpStatus.CONTINUE.value(),
             HttpStatus.CONTINUE.getReasonPhrase(), ex.getMessage(), request.getDescription(false)));
   }
+
+  @ExceptionHandler(VisitNotFoundException.class)
+  public ResponseEntity<ErrorResponse> handleVisitNotFoundException(VisitNotFoundException ex,
+      WebRequest request) {
+    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+        new ErrorResponse(Instant.now(), HttpStatus.NOT_FOUND.value(),
+            HttpStatus.NOT_FOUND.getReasonPhrase(), ex.getMessage(), request.getDescription(false)));
+  }
 }

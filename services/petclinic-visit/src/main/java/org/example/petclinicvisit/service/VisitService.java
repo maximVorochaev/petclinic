@@ -8,5 +8,7 @@ public interface VisitService {
 
   List<VisitResponseDto> getAllVisits();
 
+  VisitResponseDto getVisitById(Long id);
+
   VisitResponseDto createVisit(VisitRequestDto requestDto);
 }
