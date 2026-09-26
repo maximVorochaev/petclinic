@@ -1,25 +1,35 @@
-version: "3.9"
-
 services:
   keycloak:
     image: quay.io/keycloak/keycloak:24.0.5
     container_name: keycloak
-    command: start-dev
+    # --import-realm loads /opt/keycloak/data/import/*.json on first start.
+    command: start-dev --import-realm
     environment:
+      KC_HTTP_PORT: 8180
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
       KC_DB_USERNAME: keycloak
       KC_DB_PASSWORD: keycloak
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
+      # Fixed issuer host so tokens carry a single `iss` that resolves both from the
+      # browser (add `127.0.0.1 keycloak` to your OS hosts file) and from inside Docker
+      # (service DNS name `keycloak`). Keeps JWT issuer validation consistent everywhere.
+#      KC_HOSTNAME: keycloak
+      # For local browser access on Windows.
+      KC_HOSTNAME: keycloak
+      KC_HTTP_ENABLED: "true"
     ports:
-      - "8080:8080"
+      - "8180:8180"
+    volumes:
+      - ./realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
     depends_on:
       keycloak-db:
         condition: service_healthy
     restart: unless-stopped
     networks:
       - keycloak-net
+      - petclinic-net
 
   keycloak-db:
     image: postgres:16
@@ -30,6 +40,8 @@ services:
       POSTGRES_PASSWORD: keycloak
     volumes:
       - keycloak-db-data:/var/lib/postgresql/data
+    ports:
+      - "5434:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
       interval: 10s
@@ -45,3 +57,6 @@ volumes:
 networks:
   keycloak-net:
     driver: bridge
+  # Shared with the business services (defined in docker-compose-app.yml too; Compose
+  # merges same-named networks when the files are combined via `include`).
+  petclinic-net: {}

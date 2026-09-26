@@ -5,13 +5,19 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: 12345
+    #host:container
+    #services(vet, visit) use 5432 to connect to the database(those containers talk to postgres:5432 over the internal Docker network - default),
+    #but we map it to 5433 on the host to avoid conflicts with any local Postgres.
+    # 5432 container port work on network for the container. It means that there
+    # will not be problems if keycloak-db also has 5432 container port, because
+    # network will be different
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - petclinic-db-data:/var/lib/postgresql/data
       - ./postgres-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U postgres -d petclinic" ]
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d petclinic-vet" ]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -23,15 +29,20 @@ services:
       dockerfile: Dockerfile-vet
 #    image: petclinic-vet:latest
     ports:
-      - "8081:8080"
+      - "8081:8081"
     environment:
       SPRING_PROFILES_ACTIVE: docker
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/petclinic-vet
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 12345
+      # Resource-server issuer is configured in application-docker.properties (defaults to
+      # http://keycloak8180/realms/petclinic). Override here only if the URL differs.
     depends_on:
       postgres:
         condition: service_healthy
+    networks:
+      - default
+      - petclinic-net
     restart: unless-stopped
 
   visit-service:
@@ -40,16 +51,29 @@ services:
       dockerfile: Dockerfile-visit
 #    image: order-service:latest
     ports:
-      - "8082:8080"
+      - "8082:8082"
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/petclinic_visit
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/petclinic-visit
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 12345
+      # Resource-server issuer, M2M client-credentials registration, and the vet base URL
+      # are configured in application-docker.properties. Supply the real client secret here
+      # (dev default is baked into the realm/properties).
+      VISIT_CLIENT_SECRET: ${VISIT_CLIENT_SECRET:-visit-service-secret}
     depends_on:
       postgres:
         condition: service_healthy
+    networks:
+      - default
+      - petclinic-net
     restart: unless-stopped
 
 volumes:
   petclinic-db-data:
+
+networks:
+  # Shared with Keycloak (defined in ../keycloak/docker-compose.yml too; Compose merges
+  # same-named networks when combined via `include`). Lets services resolve `keycloak`.
+  petclinic-net:
+    driver: bridge
