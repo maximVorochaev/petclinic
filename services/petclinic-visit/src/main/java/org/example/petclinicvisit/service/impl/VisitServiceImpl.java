@@ -1,13 +1,11 @@
 package org.example.petclinicvisit.service.impl;
 
 import jakarta.persistence.EntityNotFoundException;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.petclinicvisit.client.VetClient;
-import org.example.petclinicvisit.client.dto.VetResponseDto;
 import org.example.petclinicvisit.dto.request.VisitRequestDto;
 import org.example.petclinicvisit.dto.response.VisitResponseDto;
 import org.example.petclinicvisit.exception.PastVisitDateException;

@@ -10,4 +10,13 @@
   </parent>
 
   <artifactId>common-core</artifactId>
+
+  <dependencies>
+    <!-- Provides Jwt / JwtAuthenticationConverter for the shared Keycloak role mapper.
+         Consuming services already depend on this starter, so no extra weight is added. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+    </dependency>
+  </dependencies>
 </project>
