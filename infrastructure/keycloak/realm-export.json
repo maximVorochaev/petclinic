@@ -1,40 +1,79 @@
 {
-  "realm": "demo-realm",
+  "realm": "petclinic",
   "enabled": true,
   "registrationAllowed": false,
   "loginWithEmailAllowed": true,
   "duplicateEmailsAllowed": false,
   "resetPasswordAllowed": true,
+  "roles": {
+    "realm": [
+      { "name": "VET", "description": "Veterinarian user" },
+      { "name": "CLIENT", "description": "Pet owner / client user" },
+      { "name": "INSPECTOR", "description": "Veterinary inspection user" },
+      { "name": "ADMIN", "description": "Administrator" },
+      { "name": "SERVICE", "description": "Machine-to-machine service account" }
+    ]
+  },
   "clients": [
     {
-      "clientId": "spring-boot-app",
-      "name": "Spring Boot App",
+      "clientId": "petclinic-test",
+      "name": "Petclinic Test Client \\(Authorization Code \\+ PKCE\\)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "https://oauth.pstmn.io/v1/callback",
+        "http://localhost:8081/*",
+        "http://127.0.0.1:8081/*",
+        "http://localhost/callback",
+        "http://127.0.0.1/callback"
+      ],
+      "webOrigins": [
+        "http://localhost:8081",
+        "http://127.0.0.1:8081"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
+      "clientId": "visit-service",
+      "name": "Visit Service (M2M)",
       "enabled": true,
       "protocol": "openid-connect",
       "publicClient": false,
-      "secret": "change-me",
-      "directAccessGrantsEnabled": true,
-      "standardFlowEnabled": true,
-      "redirectUris": [
-        "http://localhost:8080/*"
-      ],
-      "webOrigins": [
-        "http://localhost:8080"
+      "secret": "visit-service-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "vet-service-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "vet-service",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
       ]
+    },
+    {
+      "clientId": "vet-service",
+      "name": "Vet Service (M2M)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "vet-service-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true
     }
   ],
-  "roles": {
-    "realm": [
-      {
-        "name": "USER",
-        "description": "Default user role"
-      },
-      {
-        "name": "ADMIN",
-        "description": "Administrator role"
-      }
-    ]
-  },
   "users": [
     {
       "username": "admin",
@@ -42,43 +81,41 @@
       "emailVerified": true,
       "firstName": "System",
       "lastName": "Admin",
-      "email": "admin@example.com",
+      "email": "admin@petclinic.local",
       "credentials": [
-        {
-          "type": "password",
-          "value": "admin123",
-          "temporary": false
-        }
+        { "type": "password", "value": "admin123", "temporary": false }
       ],
-      "realmRoles": [
-        "ADMIN",
-        "USER"
-      ]
+      "realmRoles": ["ADMIN"]
     },
     {
-      "username": "user",
+      "username": "vet1",
       "enabled": true,
       "emailVerified": true,
-      "firstName": "Demo",
-      "lastName": "User",
-      "email": "user@example.com",
+      "firstName": "Vera",
+      "lastName": "Vet",
+      "email": "vet1@petclinic.local",
       "credentials": [
-        {
-          "type": "password",
-          "value": "user123",
-          "temporary": false
-        }
+        { "type": "password", "value": "vet123", "temporary": false }
       ],
-      "realmRoles": [
-        "USER"
-      ]
+      "realmRoles": ["VET"]
+    },
+    {
+      "username": "client1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Clara",
+      "lastName": "Client",
+      "email": "client1@petclinic.local",
+      "credentials": [
+        { "type": "password", "value": "client123", "temporary": false }
+      ],
+      "realmRoles": ["CLIENT"]
+    },
+    {
+      "username": "service-account-visit-service",
+      "enabled": true,
+      "serviceAccountClientId": "visit-service",
+      "realmRoles": ["SERVICE"]
     }
   ]
 }
-
-//This is a minimal example with:
-//- one realm
-//- one client for a Spring Boot app
-//- two roles
-//- two users (admin and user) with their respective roles. You can customize this file further based on your specific requirements,
-//such as adding more clients, roles, or users.
