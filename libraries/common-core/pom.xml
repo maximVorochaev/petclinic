@@ -12,6 +12,11 @@
   <artifactId>common-core</artifactId>
 
   <dependencies>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+    </dependency>
+
     <!-- Provides Jwt / JwtAuthenticationConverter for the shared Keycloak role mapper.
          Consuming services already depend on this starter, so no extra weight is added. -->
     <dependency>

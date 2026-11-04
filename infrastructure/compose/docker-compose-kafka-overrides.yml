@@ -1,0 +1,19 @@
+services:
+  vet-service:
+    environment:
+      # Full-stack compose starts Kafka, so enable producers/admin/outbox relay here.
+      PETCLINIC_KAFKA_ENABLED: "true"
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9093
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  visit-service:
+    environment:
+      # Full-stack compose starts Kafka, so enable consumers/producers/admin here.
+      PETCLINIC_KAFKA_ENABLED: "true"
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9093
+    depends_on:
+      kafka:
+        condition: service_healthy
+

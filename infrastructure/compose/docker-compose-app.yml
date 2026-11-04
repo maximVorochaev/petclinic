@@ -35,6 +35,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/petclinic-vet
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 12345
+      PETCLINIC_KAFKA_ENABLED: ${PETCLINIC_KAFKA_ENABLED:-false}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:-localhost:9092}
       # Resource-server issuer is configured in application-docker.properties (defaults to
       # http://keycloak8180/realms/petclinic). Override here only if the URL differs.
     depends_on:
@@ -57,6 +59,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/petclinic-visit
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 12345
+      PETCLINIC_KAFKA_ENABLED: ${PETCLINIC_KAFKA_ENABLED:-false}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:-localhost:9092}
       # Resource-server issuer, M2M client-credentials registration, and the vet base URL
       # are configured in application-docker.properties. Supply the real client secret here
       # (dev default is baked into the realm/properties).
