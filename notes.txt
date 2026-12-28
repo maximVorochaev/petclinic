@@ -1,0 +1,40 @@
+Command	                      Containers	Networks	Volumes
+Ctrl+C / docker compose stop	stopped,kept	kept	kept
+docker compose down	          removed	removed	kept
+docker compose down -v	      removed	removed	removed
+docker compose start	        restarts existing	—	—
+docker network ls
+docker compose logs -fcl keycloak
+docker compose ps -a          # all containers for this project (stopped included)
+docker ps -a                  # all containers on the host
+docker volume ls
+docker volume rm compose_petclinic-db-data
+docker rm -f 2a36366f6d51efe26941d94af2c1ce3
+
+docker exec -it petclinic-kafka /opt/bitnami/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
+
+docker exec petclinic-vet-service-1 printenv | findstr "PETCLINIC_KAFKA_ENABLED SPRING_KAFKA_BOOTSTRAP_SERVERS SPRING_PROFILES_ACTIVE"
+/*********************************************/
+OAuth 2.0 — это протокол авторизации. Он отвечает на вопрос «какие права доступа есть у клиента к ресурсу», но ничего не говорит о том, кто пользователь.
+OpenID Connect (OIDC) — это надстройка (слой) поверх OAuth 2.0, которая добавляет аутентификацию, то есть отвечает на вопрос «кто пользователь».
+(OIDC - ID token (всегда JWT) + access token)
+/*********************************************/
+Does application-docker.properties need the DB connection?
+
+No — and adding it would just be redundant. Spring Boot's property-source precedence puts OS environment variables above application-{profile}.properties, which is itself above application.properties. So the actual order at runtime is:
+
+1. SPRING_DATASOURCE_URL / USERNAME / PASSWORD env vars set in docker-compose-app.yml (highest)
+2. application-docker.properties (only has OAuth2/Keycloak settings right now — no DB keys)
+3. application.properties (has the localhost:5432 default for plain local dev)
+/*********************************************/
+Key thing to understand: the "5432:5432" mapping in docker-compose-app.yml is only for host-machine access
+(e.g. connecting from a DB client on your laptop to localhost:5432).
+It has no effect on how vet-service/visit-service reach Postgres — those containers talk to postgres:5432 over the internal Docker network by service name and container-internal port, never through the host mapping.
+/*********************************************/
+Сеть называется default — Postgres не указывает секцию networks:,
+поэтому Docker Compose подключает его только к неявной сети,
+которую сам создаёт для проекта (стандартное поведение Compose,
+если её явно не переопределить).
+vet-service и visit-service в docker-compose-app.yml:33-34,58-59 явно подключены к двум сетям — default и petclinic-net.
+Через default они как раз и попадают в одну сеть с postgres и резолвят его по имени сервиса postgres (отсюда jdbc:postgresql://postgres:5432/...). petclinic-net им нужна отдельно — по комментарию в файле, это сеть, общая с Keycloak, чтобы резолвить keycloak.
+/*********************************************/
